@@ -1,0 +1,441 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Banking System - Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f5f5;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .account-info {
+            display: flex;
+            gap: 30px;
+            align-items: center;
+        }
+        
+        .status-label {
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 14px;
+        }
+        
+        .status-verified {
+            background: #28a745;
+            color: white;
+        }
+        
+        .status-suspended {
+            background: #ffc107;
+            color: #000;
+        }
+        
+        .status-closed {
+            background: #dc3545;
+            color: white;
+        }
+        
+        .status-unverified {
+            background: #6c757d;
+            color: white;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+        
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .card h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 20px;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #555;
+            font-weight: 500;
+        }
+        
+        input[type="text"],
+        input[type="number"] {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+        }
+        
+        input[type="text"]:focus,
+        input[type="number"]:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        
+        button {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            flex: 1;
+            min-width: 120px;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .btn-primary:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+        
+        .btn-secondary:hover:not(:disabled) {
+            background: #5a6268;
+        }
+        
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+        
+        .notification {
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            display: none;
+        }
+        
+        .notification.show {
+            display: block;
+        }
+        
+        .notification.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .notification.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .balance-display {
+            font-size: 36px;
+            font-weight: bold;
+            color: #667eea;
+            text-align: center;
+            padding: 20px;
+        }
+        
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .info-label {
+            color: #666;
+        }
+        
+        .info-value {
+            font-weight: 600;
+            color: #333;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="header-content">
+            <h1>Banking System Dashboard</h1>
+            <div class="account-info">
+                <div>
+                    <div style="font-size: 14px; opacity: 0.9;">Account: <span id="displayAccountNumber">-</span></div>
+                    <div style="font-size: 14px; opacity: 0.9;">Client: <span id="displayClientName">-</span></div>
+                </div>
+                <div>
+                    <div class="status-label" id="statusLabel">Verified</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <div id="notification" class="notification"></div>
+        
+        <div class="card" style="margin-bottom: 20px;">
+            <h2>Account Information</h2>
+            <div class="info-row">
+                <span class="info-label">Client Name:</span>
+                <span class="info-value" id="clientName">-</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Account Number:</span>
+                <span class="info-value" id="accountNumber">-</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Status:</span>
+                <span class="info-value" id="accountStatus">-</span>
+            </div>
+            <div class="balance-display">
+                Balance: $<span id="balance">0.00</span>
+            </div>
+        </div>
+
+        <div class="dashboard-grid">
+            <div class="card">
+                <h2>Deposit</h2>
+                <form id="depositForm">
+                    <div class="form-group">
+                        <label for="depositAmount">Amount</label>
+                        <input type="number" id="depositAmount" name="amount" step="0.01" min="0.01" required>
+                    </div>
+                    <button type="submit" class="btn-primary" id="depositButton">Deposit</button>
+                </form>
+            </div>
+
+            <div class="card">
+                <h2>Withdraw</h2>
+                <form id="withdrawForm">
+                    <div class="form-group">
+                        <label for="withdrawAmount">Amount</label>
+                        <input type="number" id="withdrawAmount" name="amount" step="0.01" min="0.01" required>
+                    </div>
+                    <button type="submit" class="btn-primary" id="withdrawButton">Withdraw</button>
+                </form>
+            </div>
+
+            <div class="card">
+                <h2>Transfer</h2>
+                <form id="transferForm">
+                    <div class="form-group">
+                        <label for="transferToAccount">To Account Number</label>
+                        <input type="text" id="transferToAccount" name="toAccount" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="transferAmount">Amount</label>
+                        <input type="number" id="transferAmount" name="amount" step="0.01" min="0.01" required>
+                    </div>
+                    <button type="submit" class="btn-primary" id="transferButton">Transfer</button>
+                </form>
+            </div>
+
+            <div class="card">
+                <h2>View Statement</h2>
+                <p style="color: #666; margin-bottom: 15px;">View your transaction history</p>
+                <button type="button" class="btn-secondary" id="viewStatementButton">View Statement</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const mockAccountData = {
+            'ACC001': { name: 'Ahmed Hassan', balance: 1000.0, status: 'Verified' },
+            'ACC002': { name: 'Mohamed Ali', balance: 500.0, status: 'Suspended' },
+            'ACC003': { name: 'Omar Farouk', balance: 200.0, status: 'Closed' }
+        };
+
+        const accountNumber = sessionStorage.getItem('accountNumber') || 'ACC001';
+        const clientName = sessionStorage.getItem('clientName') || 'Ahmed Hassan';
+        
+        let accountData = mockAccountData[accountNumber] || { 
+            name: clientName, 
+            balance: 1000.0, 
+            status: 'Verified' 
+        };
+
+        const notification = document.getElementById('notification');
+        const statusLabel = document.getElementById('statusLabel');
+        
+        function updateUI() {
+            document.getElementById('displayAccountNumber').textContent = accountNumber;
+            document.getElementById('displayClientName').textContent = accountData.name;
+            document.getElementById('clientName').textContent = accountData.name;
+            document.getElementById('accountNumber').textContent = accountNumber;
+            document.getElementById('accountStatus').textContent = accountData.status;
+            document.getElementById('balance').textContent = accountData.balance.toFixed(2);
+            
+            statusLabel.textContent = accountData.status;
+            statusLabel.className = 'status-label status-' + accountData.status.toLowerCase();
+            
+            updateButtonStates();
+        }
+
+        function updateButtonStates() {
+            const depositBtn = document.getElementById('depositButton');
+            const withdrawBtn = document.getElementById('withdrawButton');
+            const transferBtn = document.getElementById('transferButton');
+            
+            if (accountData.status === 'Closed') {
+                depositBtn.disabled = true;
+                withdrawBtn.disabled = true;
+                transferBtn.disabled = true;
+            } else if (accountData.status === 'Suspended') {
+                depositBtn.disabled = false;
+                withdrawBtn.disabled = true;
+                transferBtn.disabled = true;
+            } else {
+                depositBtn.disabled = false;
+                withdrawBtn.disabled = false;
+                transferBtn.disabled = false;
+            }
+        }
+
+        function showNotification(message, type) {
+            notification.textContent = message;
+            notification.className = `notification ${type} show`;
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 5000);
+        }
+
+        document.getElementById('depositForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const amount = parseFloat(document.getElementById('depositAmount').value);
+            
+            if (accountData.status === 'Closed') {
+                showNotification('Cannot deposit to closed account', 'error');
+                return;
+            }
+            
+            if (amount <= 0) {
+                showNotification('Invalid deposit amount', 'error');
+                return;
+            }
+            
+            accountData.balance += amount;
+            updateUI();
+            showNotification(`Deposit successful! New balance: $${accountData.balance.toFixed(2)}`, 'success');
+            document.getElementById('depositForm').reset();
+        });
+
+        document.getElementById('withdrawForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const amount = parseFloat(document.getElementById('withdrawAmount').value);
+            
+            if (accountData.status === 'Closed' || accountData.status === 'Suspended') {
+                showNotification('Cannot withdraw from ' + accountData.status.toLowerCase() + ' account', 'error');
+                return;
+            }
+            
+            if (amount > accountData.balance) {
+                showNotification('Insufficient funds', 'error');
+                return;
+            }
+            
+            if (amount <= 0) {
+                showNotification('Invalid withdrawal amount', 'error');
+                return;
+            }
+            
+            accountData.balance -= amount;
+            updateUI();
+            showNotification(`Withdrawal successful! New balance: $${accountData.balance.toFixed(2)}`, 'success');
+            document.getElementById('withdrawForm').reset();
+        });
+
+        document.getElementById('transferForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const toAccount = document.getElementById('transferToAccount').value.trim();
+            const amount = parseFloat(document.getElementById('transferAmount').value);
+            
+            if (accountData.status === 'Closed' || accountData.status === 'Suspended') {
+                showNotification('Cannot transfer from ' + accountData.status.toLowerCase() + ' account', 'error');
+                return;
+            }
+            
+            if (!mockAccountData[toAccount]) {
+                showNotification('Target account not found', 'error');
+                return;
+            }
+            
+            if (amount > accountData.balance) {
+                showNotification('Insufficient funds for transfer', 'error');
+                return;
+            }
+            
+            if (amount <= 0) {
+                showNotification('Invalid transfer amount', 'error');
+                return;
+            }
+            
+            accountData.balance -= amount;
+            mockAccountData[toAccount].balance += amount;
+            updateUI();
+            showNotification(`Transfer successful! New balance: $${accountData.balance.toFixed(2)}`, 'success');
+            document.getElementById('transferForm').reset();
+        });
+
+        document.getElementById('viewStatementButton').addEventListener('click', function() {
+            showNotification('Statement feature - Transaction history would be displayed here', 'success');
+        });
+
+        updateUI();
+    </script>
+</body>
+</html>
+
+
